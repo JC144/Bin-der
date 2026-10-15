@@ -1,0 +1,12 @@
+appId: com.jcvass.binder
+productName: Bin-der
+directories:
+  output: dist
+files:
+  - out/**
+  - package.json
+win:
+  target: nsis
+nsis:
+  oneClick: true
+  deleteAppDataOnUninstall: true

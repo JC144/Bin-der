@@ -1,0 +1,428 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  *{box-sizing:border-box;margin:0;padding:0;}
+  body{background:#0C0D11;overflow:hidden;}
+  @keyframes ssFloat{0%,100%{transform:translateY(0) rotate(-3deg);}50%{transform:translateY(-10px) rotate(-3deg);}}
+  @keyframes ssFloat2{0%,100%{transform:translateY(0) rotate(4deg);}50%{transform:translateY(-14px) rotate(4deg);}}
+  @keyframes ssPulse{0%,100%{opacity:.4;}50%{opacity:.9;}}
+  @keyframes ssBars{0%,100%{transform:scaleY(.35);}50%{transform:scaleY(1);}}
+  @keyframes ssRise{from{opacity:0;transform:translateY(18px);}to{opacity:1;transform:translateY(0);}}
+  ::-webkit-scrollbar{width:0;height:0;}
+</style>
+</helmet>
+
+<div style="width:100vw;height:100vh;background:radial-gradient(1200px 700px at 80% -10%, #16181f, #0C0D11 60%);color:#E8EAF0;font-family:'Space Grotesk',sans-serif;position:relative;overflow:hidden;">
+
+  <!-- ===================== INTRO ===================== -->
+  <sc-if value="{{ isIntro }}" hint-placeholder-val="{{ true }}">
+  <div style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:38px;padding:40px;">
+    <div style="position:relative;width:160px;height:120px;">
+      <div style="position:absolute;left:8px;top:22px;width:120px;height:84px;border-radius:14px;background:linear-gradient(160deg,#22252f,#191c24);border:1px solid #2c303c;animation:ssFloat2 5s ease-in-out infinite;"></div>
+      <div style="position:absolute;left:34px;top:8px;width:120px;height:88px;border-radius:14px;background:linear-gradient(160deg,#2a2e3a,#20232c);border:1px solid #343a48;box-shadow:0 24px 60px -20px rgba(0,0,0,.7);animation:ssFloat 5s ease-in-out infinite;">
+        <div style="position:absolute;top:-9px;left:16px;width:50px;height:16px;border-radius:8px 8px 0 0;background:#343a48;"></div>
+        <div style="position:absolute;inset:16px;border-radius:8px;border:1.5px dashed #4a5060;display:flex;align-items:center;justify-content:center;font-size:26px;color:#8B8CF0;">↓</div>
+      </div>
+    </div>
+    <div style="text-align:center;max-width:520px;">
+      <div style="font-size:13px;letter-spacing:.28em;text-transform:uppercase;color:#8B8CF0;font-weight:600;margin-bottom:14px;">Swipe&nbsp;Sweep</div>
+      <h1 style="font-size:52px;line-height:1.02;font-weight:700;letter-spacing:-.02em;margin-bottom:16px;">Clean a folder,<br>one flick at a time.</h1>
+      <p style="font-size:17px;line-height:1.5;color:#868B99;max-width:440px;margin:0 auto;">Review each file as a card. Flick <span style="color:#34D399;font-weight:600;">right to keep</span>, <span style="color:#FB7185;font-weight:600;">left to delete</span>. Change your mind? Just undo.</p>
+    </div>
+    <button onClick="{{ onStart }}" style="font-family:'Space Grotesk';font-size:16px;font-weight:600;color:#0C0D11;background:#E8EAF0;border:none;border-radius:14px;padding:16px 34px;cursor:pointer;box-shadow:0 12px 40px -12px rgba(232,234,240,.4);transition:transform .18s ease;" style-hover="{{ liftHover }}">Open sample folder&nbsp;&nbsp;→</button>
+    <div style="display:flex;gap:26px;color:#5a5f6d;font-size:13px;font-family:'JetBrains Mono';margin-top:4px;">
+      <span>← / D&nbsp;&nbsp;delete</span>
+      <span>→ / K&nbsp;&nbsp;keep</span>
+      <span>↓&nbsp;&nbsp;open</span>
+      <span>⌘Z&nbsp;&nbsp;undo</span>
+    </div>
+  </div>
+  </sc-if>
+
+  <!-- ===================== REVIEW ===================== -->
+  <sc-if value="{{ isReview }}" hint-placeholder-val="{{ false }}">
+  <div style="position:absolute;inset:0;display:flex;flex-direction:column;">
+
+    <!-- drag tint -->
+    <div style="{{ tintStyle }}"></div>
+
+    <!-- header -->
+    <div style="position:relative;z-index:5;padding:22px 30px 0;display:flex;align-items:center;justify-content:space-between;gap:20px;">
+      <div style="display:flex;align-items:center;gap:12px;min-width:0;">
+        <div style="width:34px;height:26px;border-radius:6px;background:linear-gradient(160deg,#2a2e3a,#20232c);border:1px solid #343a48;flex:none;position:relative;"><div style="position:absolute;top:-4px;left:6px;width:14px;height:6px;border-radius:3px 3px 0 0;background:#343a48;"></div></div>
+        <div style="min-width:0;">
+          <div style="font-weight:600;font-size:15px;">~/Downloads/to-sort</div>
+          <div style="font-size:12px;color:#868B99;font-family:'JetBrains Mono';">{{ remainingText }}</div>
+        </div>
+      </div>
+      <div style="display:flex;align-items:center;gap:10px;">
+        <div style="{{ freedStyle }}">
+          <span style="font-size:11px;color:#34D399;text-transform:uppercase;letter-spacing:.1em;font-weight:600;">Freed</span>
+          <span style="font-family:'JetBrains Mono';font-weight:600;font-size:15px;color:#4ade9a;">{{ freedText }}</span>
+        </div>
+        <div style="{{ streakStyle }}">
+          <span style="color:#8B8CF0;">⚡</span>
+          <span style="font-family:'JetBrains Mono';font-weight:600;font-size:15px;">{{ streak }}</span>
+          <span style="font-size:11px;color:#9a9bf0;text-transform:uppercase;letter-spacing:.08em;">streak</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- progress bar -->
+    <div style="position:relative;z-index:5;margin:16px 30px 0;height:4px;border-radius:999px;background:rgba(255,255,255,.06);overflow:hidden;">
+      <div style="{{ progressStyle }}"></div>
+    </div>
+
+    <!-- card stage -->
+    <div style="position:relative;z-index:4;flex:1;display:flex;align-items:center;justify-content:center;">
+      <div style="position:absolute;left:34px;top:50%;transform:translateY(-50%);font-size:13px;font-weight:600;color:#FB7185;letter-spacing:.15em;text-transform:uppercase;writing-mode:vertical-rl;transform-origin:center;opacity:.5;">← Delete</div>
+      <div style="position:absolute;right:34px;top:50%;font-size:13px;font-weight:600;color:#34D399;letter-spacing:.15em;text-transform:uppercase;writing-mode:vertical-rl;opacity:.5;">Keep →</div>
+
+      <div style="position:relative;width:420px;height:534px;">
+        <sc-for list="{{ stack }}" as="card" hint-placeholder-count="3">
+          <div style="{{ card.style }}">
+            <div onPointerDown="{{ onCardDown }}" style="position:relative;width:420px;height:534px;border-radius:22px;background:#191C24;border:1px solid #2a2e38;box-shadow:0 40px 90px -30px rgba(0,0,0,.8);overflow:hidden;user-select:none;display:flex;flex-direction:column;">
+
+              <!-- stamps -->
+              <div style="{{ card.keepStamp }}">KEEP</div>
+              <div style="{{ card.delStamp }}">DELETE</div>
+
+              <!-- preview area -->
+              <div style="flex:1;position:relative;overflow:hidden;background:#0f1116;">
+                <sc-if value="{{ card.isImage }}" hint-placeholder-val="{{ true }}">
+                  <img src="{{ card.url }}" draggable="false" style="width:100%;height:100%;object-fit:cover;pointer-events:none;background:#20232c;">
+                </sc-if>
+                <sc-if value="{{ card.isCode }}" hint-placeholder-val="{{ false }}">
+                  <div style="height:100%;display:flex;flex-direction:column;background:#0d0f14;">
+                    <div style="display:flex;align-items:center;gap:8px;padding:12px 16px;border-bottom:1px solid #1e222c;flex:none;">
+                      <span style="width:11px;height:11px;border-radius:50%;background:#FB7185;"></span>
+                      <span style="width:11px;height:11px;border-radius:50%;background:#f5c451;"></span>
+                      <span style="width:11px;height:11px;border-radius:50%;background:#34D399;"></span>
+                      <span style="margin-left:8px;font-family:'JetBrains Mono';font-size:12px;color:#868B99;">{{ card.name }}</span>
+                    </div>
+                    <pre style="flex:1;margin:0;padding:16px 18px;font-family:'JetBrains Mono';font-size:12.5px;line-height:1.7;color:#b6c2d6;white-space:pre;overflow:hidden;">{{ card.code }}</pre>
+                  </div>
+                </sc-if>
+                <sc-if value="{{ card.isPdf }}" hint-placeholder-val="{{ false }}">
+                  <div style="height:100%;display:flex;align-items:center;justify-content:center;background:#23252c;padding:26px;">
+                    <div style="width:100%;height:100%;background:#f6f5f1;border-radius:6px;box-shadow:0 20px 50px -18px rgba(0,0,0,.6);padding:30px 28px;display:flex;flex-direction:column;gap:11px;overflow:hidden;">
+                      <div style="display:flex;justify-content:space-between;align-items:start;">
+                        <div style="width:52px;height:52px;border-radius:8px;background:#d64545;color:#fff;font-family:'JetBrains Mono';font-weight:600;font-size:12px;display:flex;align-items:center;justify-content:center;">PDF</div>
+                        <div style="text-align:right;color:#9a978f;font-size:10px;font-family:'JetBrains Mono';">{{ card.pdfMeta }}</div>
+                      </div>
+                      <div style="font-size:19px;font-weight:700;color:#23252c;margin-top:6px;line-height:1.2;">{{ card.pdfTitle }}</div>
+                      <div style="height:8px;border-radius:4px;background:#e4e2db;width:90%;"></div>
+                      <div style="height:8px;border-radius:4px;background:#e4e2db;width:100%;"></div>
+                      <div style="height:8px;border-radius:4px;background:#e4e2db;width:96%;"></div>
+                      <div style="height:8px;border-radius:4px;background:#e4e2db;width:70%;"></div>
+                      <div style="height:8px;border-radius:4px;background:#eeece6;width:100%;margin-top:6px;"></div>
+                      <div style="height:8px;border-radius:4px;background:#eeece6;width:88%;"></div>
+                      <div style="height:8px;border-radius:4px;background:#eeece6;width:93%;"></div>
+                    </div>
+                  </div>
+                </sc-if>
+                <sc-if value="{{ card.isVideo }}" hint-placeholder-val="{{ false }}">
+                  <div style="height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;background:radial-gradient(400px 300px at 50% 40%,#20242f,#0d0f14);">
+                    <div style="width:82px;height:82px;border-radius:50%;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14);display:flex;align-items:center;justify-content:center;backdrop-filter:blur(4px);">
+                      <div style="width:0;height:0;border-left:24px solid #E8EAF0;border-top:15px solid transparent;border-bottom:15px solid transparent;margin-left:6px;"></div>
+                    </div>
+                    <div style="background:rgba(139,140,240,.14);border:1px solid rgba(139,140,240,.3);color:#b3b4f6;font-size:12px;font-family:'JetBrains Mono';padding:7px 14px;border-radius:999px;">large file · press ↓ to open</div>
+                    <div style="position:absolute;left:22px;right:22px;bottom:20px;height:4px;border-radius:2px;background:rgba(255,255,255,.12);"><div style="width:22%;height:100%;border-radius:2px;background:#E8EAF0;"></div></div>
+                  </div>
+                </sc-if>
+                <sc-if value="{{ card.isAudio }}" hint-placeholder-val="{{ false }}">
+                  <div style="height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:26px;background:radial-gradient(400px 300px at 50% 45%,#1c2029,#0d0f14);">
+                    <div style="display:flex;align-items:center;gap:4px;height:120px;">
+                      <sc-for list="{{ card.wave }}" as="bar" hint-placeholder-count="28">
+                        <div style="{{ bar.style }}"></div>
+                      </sc-for>
+                    </div>
+                    <div style="width:60px;height:60px;border-radius:50%;background:#8B8CF0;display:flex;align-items:center;justify-content:center;">
+                      <div style="width:0;height:0;border-left:18px solid #0C0D11;border-top:11px solid transparent;border-bottom:11px solid transparent;margin-left:5px;"></div>
+                    </div>
+                  </div>
+                </sc-if>
+                <sc-if value="{{ card.isGeneric }}" hint-placeholder-val="{{ false }}">
+                  <div style="height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:20px;background:radial-gradient(400px 300px at 50% 40%,#20242f,#0d0f14);">
+                    <div style="font-family:'JetBrains Mono';font-weight:600;font-size:44px;color:#4a5060;letter-spacing:.04em;">.{{ card.ext }}</div>
+                    <div style="background:rgba(139,140,240,.14);border:1px solid rgba(139,140,240,.3);color:#b3b4f6;font-size:12px;font-family:'JetBrains Mono';padding:7px 14px;border-radius:999px;">not previewable · press ↓ to open</div>
+                  </div>
+                </sc-if>
+              </div>
+
+              <!-- footer -->
+              <div style="flex:none;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 16px;border-top:1px solid #23272f;background:#171a21;">
+                <div style="min-width:0;">
+                  <div style="font-family:'JetBrains Mono';font-size:13.5px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">{{ card.name }}</div>
+                  <div style="font-size:11.5px;color:#868B99;font-family:'JetBrains Mono';margin-top:2px;">{{ card.meta }}</div>
+                </div>
+                <button onClick="{{ onOpen }}" style="flex:none;display:flex;align-items:center;gap:6px;font-family:'JetBrains Mono';font-size:12px;color:#c5c9d4;background:#22262f;border:1px solid #30353f;border-radius:9px;padding:8px 12px;cursor:pointer;">Open ↓</button>
+              </div>
+            </div>
+          </div>
+        </sc-for>
+      </div>
+    </div>
+
+    <!-- footer actions -->
+    <div style="position:relative;z-index:5;padding:0 30px 26px;display:flex;align-items:center;justify-content:center;gap:16px;">
+      <button onClick="{{ onUndo }}" style="{{ undoStyle }}" title="Undo (⌘Z)">↩</button>
+      <button onClick="{{ onDelete }}" style="display:flex;align-items:center;gap:10px;font-family:'Space Grotesk';font-size:15px;font-weight:600;color:#FB7185;background:rgba(251,113,133,.1);border:1px solid rgba(251,113,133,.35);border-radius:14px;padding:14px 26px;cursor:pointer;transition:transform .15s ease,background .15s ease;" style-hover="{{ delHover }}">
+        <span style="font-size:18px;">✕</span> Delete
+      </button>
+      <button onClick="{{ onKeep }}" style="display:flex;align-items:center;gap:10px;font-family:'Space Grotesk';font-size:15px;font-weight:600;color:#0C0D11;background:#34D399;border:1px solid #34D399;border-radius:14px;padding:14px 30px;cursor:pointer;transition:transform .15s ease,background .15s ease;" style-hover="{{ keepHover }}">
+        Keep <span style="font-size:16px;">♥</span>
+      </button>
+      <button onClick="{{ onOpen }}" style="width:52px;height:52px;border-radius:14px;background:#1c2029;border:1px solid #2a2f39;color:#c5c9d4;font-size:18px;cursor:pointer;" title="Open (↓)">↓</button>
+    </div>
+  </div>
+  </sc-if>
+
+  <!-- ===================== OPEN MODAL ===================== -->
+  <sc-if value="{{ isOpen }}" hint-placeholder-val="{{ false }}">
+  <div onClick="{{ onCloseOpen }}" style="position:absolute;inset:0;z-index:40;background:rgba(6,7,10,.82);backdrop-filter:blur(8px);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:44px;animation:ssRise .22s ease;">
+    <div style="display:flex;align-items:center;justify-content:space-between;width:100%;max-width:900px;margin-bottom:16px;">
+      <div>
+        <div style="font-family:'JetBrains Mono';font-size:15px;font-weight:600;">{{ topCard.name }}</div>
+        <div style="font-size:12px;color:#868B99;font-family:'JetBrains Mono';margin-top:3px;">{{ topCard.meta }}</div>
+      </div>
+      <button onClick="{{ onCloseOpen }}" style="font-family:'JetBrains Mono';font-size:13px;color:#c5c9d4;background:#22262f;border:1px solid #30353f;border-radius:9px;padding:9px 14px;cursor:pointer;">Close ✕</button>
+    </div>
+    <div style="width:100%;max-width:900px;height:70vh;border-radius:18px;overflow:hidden;background:#191C24;border:1px solid #2a2e38;box-shadow:0 40px 100px -30px rgba(0,0,0,.9);">
+      <sc-if value="{{ topCard.isImage }}" hint-placeholder-val="{{ true }}">
+        <img src="{{ topCard.url }}" style="width:100%;height:100%;object-fit:contain;background:#0d0f14;">
+      </sc-if>
+      <sc-if value="{{ topCard.isCode }}" hint-placeholder-val="{{ false }}">
+        <pre style="margin:0;padding:26px;height:100%;font-family:'JetBrains Mono';font-size:14px;line-height:1.8;color:#b6c2d6;white-space:pre;overflow:auto;background:#0d0f14;">{{ topCard.code }}</pre>
+      </sc-if>
+      <sc-if value="{{ topCard.isPdf }}" hint-placeholder-val="{{ false }}">
+        <div style="height:100%;display:flex;align-items:center;justify-content:center;background:#23252c;padding:36px;">
+          <div style="width:min(520px,100%);height:100%;background:#f6f5f1;border-radius:8px;padding:44px;display:flex;flex-direction:column;gap:14px;overflow:auto;">
+            <div style="font-size:26px;font-weight:700;color:#23252c;">{{ topCard.pdfTitle }}</div>
+            <div style="height:9px;border-radius:4px;background:#e4e2db;width:92%;"></div>
+            <div style="height:9px;border-radius:4px;background:#e4e2db;width:100%;"></div>
+            <div style="height:9px;border-radius:4px;background:#e4e2db;width:97%;"></div>
+            <div style="height:9px;border-radius:4px;background:#e4e2db;width:64%;"></div>
+            <div style="height:9px;border-radius:4px;background:#eeece6;width:100%;margin-top:8px;"></div>
+            <div style="height:9px;border-radius:4px;background:#eeece6;width:90%;"></div>
+            <div style="height:9px;border-radius:4px;background:#eeece6;width:95%;"></div>
+            <div style="height:9px;border-radius:4px;background:#eeece6;width:80%;"></div>
+          </div>
+        </div>
+      </sc-if>
+      <sc-if value="{{ topCard.isPlayer }}" hint-placeholder-val="{{ false }}">
+        <div style="height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:26px;background:radial-gradient(500px 340px at 50% 45%,#20242f,#0d0f14);">
+          <div style="display:flex;align-items:flex-end;gap:5px;height:150px;">
+            <div style="width:6px;background:#8B8CF0;border-radius:3px;height:40%;animation:ssBars 1s ease-in-out infinite;"></div>
+            <div style="width:6px;background:#8B8CF0;border-radius:3px;height:80%;animation:ssBars 1s ease-in-out .15s infinite;"></div>
+            <div style="width:6px;background:#8B8CF0;border-radius:3px;height:55%;animation:ssBars 1s ease-in-out .3s infinite;"></div>
+            <div style="width:6px;background:#8B8CF0;border-radius:3px;height:95%;animation:ssBars 1s ease-in-out .45s infinite;"></div>
+            <div style="width:6px;background:#8B8CF0;border-radius:3px;height:65%;animation:ssBars 1s ease-in-out .6s infinite;"></div>
+            <div style="width:6px;background:#8B8CF0;border-radius:3px;height:85%;animation:ssBars 1s ease-in-out .75s infinite;"></div>
+          </div>
+          <div style="font-family:'JetBrains Mono';font-size:13px;color:#868B99;">▶ now playing — {{ topCard.name }}</div>
+        </div>
+      </sc-if>
+      <sc-if value="{{ topCard.isGeneric }}" hint-placeholder-val="{{ false }}">
+        <div style="height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;background:#0d0f14;">
+          <div style="font-family:'JetBrains Mono';font-weight:600;font-size:60px;color:#4a5060;">.{{ topCard.ext }}</div>
+          <div style="font-family:'JetBrains Mono';font-size:13px;color:#868B99;">opened in default application</div>
+        </div>
+      </sc-if>
+    </div>
+  </div>
+  </sc-if>
+
+  <!-- ===================== DONE ===================== -->
+  <sc-if value="{{ isDone }}" hint-placeholder-val="{{ false }}">
+  <div style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:34px;padding:40px;animation:ssRise .35s ease;">
+    <div style="width:78px;height:78px;border-radius:22px;background:linear-gradient(160deg,#34D399,#059669);display:flex;align-items:center;justify-content:center;font-size:38px;box-shadow:0 20px 50px -14px rgba(52,211,153,.5);">✓</div>
+    <div style="text-align:center;">
+      <h1 style="font-size:44px;font-weight:700;letter-spacing:-.02em;margin-bottom:10px;">Folder swept.</h1>
+      <p style="font-size:16px;color:#868B99;">You reviewed every file. Here's the damage.</p>
+    </div>
+    <div style="display:flex;gap:16px;flex-wrap:wrap;justify-content:center;">
+      <div style="width:180px;padding:22px;border-radius:16px;background:rgba(52,211,153,.08);border:1px solid rgba(52,211,153,.22);text-align:center;">
+        <div style="font-family:'JetBrains Mono';font-size:34px;font-weight:600;color:#4ade9a;">{{ freedText }}</div>
+        <div style="font-size:12px;color:#868B99;text-transform:uppercase;letter-spacing:.12em;margin-top:6px;">reclaimed</div>
+      </div>
+      <div style="width:180px;padding:22px;border-radius:16px;background:rgba(251,113,133,.08);border:1px solid rgba(251,113,133,.22);text-align:center;">
+        <div style="font-family:'JetBrains Mono';font-size:34px;font-weight:600;color:#FB7185;">{{ deleted }}</div>
+        <div style="font-size:12px;color:#868B99;text-transform:uppercase;letter-spacing:.12em;margin-top:6px;">deleted</div>
+      </div>
+      <div style="width:180px;padding:22px;border-radius:16px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.1);text-align:center;">
+        <div style="font-family:'JetBrains Mono';font-size:34px;font-weight:600;">{{ kept }}</div>
+        <div style="font-size:12px;color:#868B99;text-transform:uppercase;letter-spacing:.12em;margin-top:6px;">kept</div>
+      </div>
+      <div style="width:180px;padding:22px;border-radius:16px;background:rgba(139,140,240,.08);border:1px solid rgba(139,140,240,.22);text-align:center;">
+        <div style="font-family:'JetBrains Mono';font-size:34px;font-weight:600;color:#b3b4f6;">{{ bestStreak }}</div>
+        <div style="font-size:12px;color:#868B99;text-transform:uppercase;letter-spacing:.12em;margin-top:6px;">best streak</div>
+      </div>
+    </div>
+    <div style="display:flex;gap:12px;">
+      <button onClick="{{ onUndo }}" style="font-family:'Space Grotesk';font-size:15px;font-weight:500;color:#c5c9d4;background:#1c2029;border:1px solid #2a2f39;border-radius:13px;padding:14px 24px;cursor:pointer;">↩ Undo last</button>
+      <button onClick="{{ onRestart }}" style="font-family:'Space Grotesk';font-size:15px;font-weight:600;color:#0C0D11;background:#E8EAF0;border:none;border-radius:13px;padding:14px 28px;cursor:pointer;">Sweep again</button>
+    </div>
+  </div>
+  </sc-if>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script>
+class Component extends DCLogic {
+  constructor(props){
+    super(props);
+    const wave = (seed)=>{ const a=[]; let x=seed; for(let i=0;i<30;i++){ x=(x*9301+49297)%233280; const h=18+Math.floor((x/233280)*82); a.push({style:{width:'5px',borderRadius:'3px',background:'#8B8CF0',height:h+'%',opacity:.45+((x/233280)*0.55)}}); } return a; };
+    const F = [
+      {name:'IMG_2019.jpg', kind:'image', bytes:3400000, seed:1024},
+      {name:'sunset-cliffs.png', kind:'image', bytes:6100000, seed:207},
+      {name:'app.controller.js', kind:'code', bytes:24000, ext:'js', code:`export class AppController {\n  constructor(store, api) {\n    this.store = store;\n    this.api = api;\n    this.cache = new Map();\n  }\n\n  async load(id) {\n    if (this.cache.has(id))\n      return this.cache.get(id);\n    const res = await this.api\n      .fetch(\`/items/\${id}\`);\n    this.cache.set(id, res);\n    return res;\n  }\n\n  reset() {\n    this.cache.clear();\n    this.store.dispatch('reset');\n  }\n}`},
+      {name:'Invoice_March.pdf', kind:'pdf', bytes:820000, pdfTitle:'Invoice #2026-0314', pdfMeta:'Mar 14, 2026 · 2 pages'},
+      {name:'screenshot 2026-05-02.png', kind:'image', bytes:1900000, seed:45},
+      {name:'morning_run.mov', kind:'video', bytes:1400000000, ext:'mov'},
+      {name:'utils.py', kind:'code', bytes:8200, ext:'py', code:`import math\nfrom functools import lru_cache\n\n@lru_cache(maxsize=256)\ndef distance(a, b):\n    return math.hypot(\n        a[0] - b[0],\n        a[1] - b[1],\n    )\n\ndef normalize(vec):\n    total = sum(vec) or 1\n    return [v / total for v in vec]\n\ndef clamp(x, lo, hi):\n    return max(lo, min(hi, x))`},
+      {name:'voice-memo-14.m4a', kind:'audio', bytes:5200000, ext:'m4a'},
+      {name:'Lease_Agreement.pdf', kind:'pdf', bytes:2300000, pdfTitle:'Residential Lease Agreement', pdfMeta:'Jan 2026 · 8 pages'},
+      {name:'portrait_final.jpg', kind:'image', bytes:4800000, seed:64},
+      {name:'project-backup.zip', kind:'generic', bytes:512000000, ext:'zip'},
+      {name:'README.md', kind:'code', bytes:3100, ext:'md', code:`# Swipe Sweep\n\nA delightfully fast way to\ntriage a messy folder.\n\n## Controls\n\n- \`→ / K\`  keep the file\n- \`← / D\`  send to trash\n- \`↓\`      open & inspect\n- \`⌘Z\`     undo last action\n\n## Notes\n\nNothing is deleted for real\nuntil you confirm at the end.`},
+      {name:'interview_raw.wav', kind:'audio', bytes:340000000, ext:'wav'},
+      {name:'dog_park.jpg', kind:'image', bytes:2700000, seed:237},
+      {name:'product_demo.mp4', kind:'video', bytes:680000000, ext:'mp4'},
+    ].map((f,i)=>({ id:i, ...f, url: f.kind==='image'? `https://picsum.photos/seed/${f.seed}/720/820`:null, wave:(f.kind==='audio')?wave(f.seed||f.bytes):null }));
+    this.state = { screen:'intro', files:F, index:0, decisions:[], dragging:false, dragX:0, dragY:0, flinging:null, expanded:false, freedBytes:0, displayFreed:0, streak:0, bestStreak:0, freedScale:1, kept:0, deleted:0, streakScale:1 };
+    this._raf=null;
+  }
+
+  componentDidMount(){
+    this._mv = (e)=>this.onMove(e);
+    this._up = ()=>this.onUp();
+    this._kd = (e)=>this.onKey(e);
+    window.addEventListener('pointermove', this._mv);
+    window.addEventListener('pointerup', this._up);
+    window.addEventListener('keydown', this._kd);
+  }
+  componentWillUnmount(){
+    window.removeEventListener('pointermove', this._mv);
+    window.removeEventListener('pointerup', this._up);
+    window.removeEventListener('keydown', this._kd);
+    if(this._raf) cancelAnimationFrame(this._raf);
+  }
+
+  fmt(b){ b=Math.max(0,b); if(b>=1e9)return (b/1e9).toFixed(2)+' GB'; if(b>=1e6)return (b/1e6).toFixed(1)+' MB'; if(b>=1e3)return Math.round(b/1e3)+' KB'; return Math.round(b)+' B'; }
+
+  onCardDown(e){ if(this.state.flinging||this.state.expanded||this.state.screen!=='review')return; this._sx=e.clientX; this._sy=e.clientY; this.setState({dragging:true,dragX:0,dragY:0}); }
+  onMove(e){ if(!this.state.dragging)return; this.setState({dragX:e.clientX-this._sx, dragY:(e.clientY-this._sy)*0.32}); }
+  onUp(){ if(!this.state.dragging)return; const dx=this.state.dragX; this.setState({dragging:false}); if(dx>110) this.commit('keep'); else if(dx<-110) this.commit('delete'); else this.setState({dragX:0,dragY:0}); }
+
+  commit(action){ if(this.state.flinging||this.state.index>=this.state.files.length)return; this.setState({flinging:action, dragging:false}); setTimeout(()=>this.advance(action), 300); }
+
+  advance(action){
+    const s=this.state; const file=s.files[s.index]; if(!file)return;
+    const del = action==='delete';
+    const newFreed = s.freedBytes + (del?file.bytes:0);
+    const streak = s.streak+1;
+    const nextIdx = s.index+1;
+    this.setState({ index:nextIdx, flinging:null, dragX:0, dragY:0, decisions:[...s.decisions,{action,bytes:file.bytes}], freedBytes:newFreed, displayFreed:newFreed, streak, bestStreak:Math.max(s.bestStreak,streak), kept:s.kept+(del?0:1), deleted:s.deleted+(del?1:0), streakScale:1.2, freedScale:del?1.18:1, screen: nextIdx>=s.files.length?'done':'review' });
+    setTimeout(()=>this.setState({streakScale:1, freedScale:1}), 180);
+  }
+
+  undo(){
+    const s=this.state; if(s.decisions.length===0)return;
+    const decisions=[...s.decisions]; const last=decisions.pop();
+    const freed = s.freedBytes - (last.action==='delete'?last.bytes:0);
+    this.setState({ screen:'review', index:Math.max(0,s.index-1), decisions, freedBytes:freed, displayFreed:freed, kept:s.kept-(last.action==='keep'?1:0), deleted:s.deleted-(last.action==='delete'?1:0), streak:Math.max(0,s.streak-1), dragX:0, dragY:0, flinging:null, expanded:false });
+  }
+
+  onKey(e){
+    const s=this.state;
+    if((e.ctrlKey||e.metaKey) && (e.key==='z'||e.key==='Z')){ e.preventDefault(); this.undo(); return; }
+    if(s.expanded){ if(e.key==='Escape') this.setState({expanded:false}); return; }
+    if(s.screen!=='review')return;
+    if(e.key==='ArrowRight'||e.key==='k'||e.key==='K'){ e.preventDefault(); this.commit('keep'); }
+    else if(e.key==='ArrowLeft'||e.key==='d'||e.key==='D'){ e.preventDefault(); this.commit('delete'); }
+    else if(e.key==='ArrowDown'||e.key==='Enter'){ e.preventDefault(); if(s.index<s.files.length) this.setState({expanded:true}); }
+  }
+
+  buildCard(file, depth){
+    const s=this.state;
+    const prog = s.flinging?1:Math.min(Math.abs(s.dragX)/110,1);
+    let style, keepOp=0, delOp=0;
+    if(depth===0){
+      if(s.flinging){
+        const dir = s.flinging==='keep'?1:-1;
+        style={ position:'absolute', inset:0, display:'flex', alignItems:'center', justifyContent:'center', zIndex:30, pointerEvents:'none', transform:`translate(${dir*140}%, -30px) rotate(${dir*20}deg)`, opacity:0, transition:'transform .32s cubic-bezier(.45,.05,.35,1), opacity .32s ease' };
+        if(s.flinging==='keep')keepOp=1; else delOp=1;
+      } else {
+        const rot=s.dragX*0.045;
+        style={ position:'absolute', inset:0, display:'flex', alignItems:'center', justifyContent:'center', zIndex:30, pointerEvents:'auto', cursor:s.dragging?'grabbing':'grab', transform:`translate(${s.dragX}px, ${s.dragY}px) rotate(${rot}deg)`, transition:s.dragging?'none':'transform .42s cubic-bezier(.2,.8,.25,1)' };
+        keepOp=Math.max(0,Math.min(s.dragX/110,1)); delOp=Math.max(0,Math.min(-s.dragX/110,1));
+      }
+    } else {
+      const ty=(depth*20)*(1-prog*0.55);
+      const sc=(1-depth*0.055)+(depth===1?prog*0.03:0);
+      style={ position:'absolute', inset:0, display:'flex', alignItems:'center', justifyContent:'center', pointerEvents:'none', zIndex:30-depth, transform:`translateY(${ty}px) scale(${sc})`, transition:'transform .42s cubic-bezier(.2,.8,.25,1)', opacity: depth>=2? (0.55+prog*0.25):1 };
+    }
+    const stampBase = { position:'absolute', top:'22px', fontFamily:"'Space Grotesk'", fontWeight:700, fontSize:'30px', letterSpacing:'.04em', padding:'8px 18px', borderRadius:'12px', zIndex:5, pointerEvents:'none' };
+    return {
+      name:file.name, ext:file.ext||'', code:file.code, url:file.url, wave:file.wave, pdfTitle:file.pdfTitle, pdfMeta:file.pdfMeta,
+      meta: this.fmt(file.bytes)+' · '+({image:'Image',code:'Code',pdf:'Document',video:'Video',audio:'Audio',generic:'Archive'})[file.kind],
+      isImage:file.kind==='image', isCode:file.kind==='code', isPdf:file.kind==='pdf', isVideo:file.kind==='video', isAudio:file.kind==='audio', isGeneric:file.kind==='generic', isPlayer:(file.kind==='video'||file.kind==='audio'),
+      style,
+      keepStamp:{...stampBase, right:'22px', color:'#34D399', border:'3px solid #34D399', transform:'rotate(12deg)', opacity:keepOp},
+      delStamp:{...stampBase, left:'22px', color:'#FB7185', border:'3px solid #FB7185', transform:'rotate(-12deg)', opacity:delOp},
+    };
+  }
+
+  renderVals(){
+    const s=this.state;
+    const total=s.files.length;
+    const stackFiles=[];
+    for(let d=0; d<3; d++){ const f=s.files[s.index+d]; if(f) stackFiles.push(this.buildCard(f,d)); }
+    const topCard = s.files[s.index]? this.buildCard(s.files[s.index],0) : {name:'',ext:'',meta:''};
+    // drag tint
+    const dx=s.dragX, absp=Math.min(Math.abs(dx)/170,1)*0.16;
+    let tintBg='transparent';
+    if(s.flinging==='keep') tintBg='radial-gradient(700px 500px at 78% 50%, rgba(52,211,153,.16), transparent 62%)';
+    else if(s.flinging==='delete') tintBg='radial-gradient(700px 500px at 22% 50%, rgba(251,113,133,.16), transparent 62%)';
+    else if(dx>4) tintBg=`radial-gradient(700px 500px at 78% 50%, rgba(52,211,153,${absp}), transparent 62%)`;
+    else if(dx<-4) tintBg=`radial-gradient(700px 500px at 22% 50%, rgba(251,113,133,${absp}), transparent 62%)`;
+
+    return {
+      isIntro:s.screen==='intro', isReview:s.screen==='review', isDone:s.screen==='done', isOpen:s.expanded,
+      stack:stackFiles, topCard,
+      remainingText:`${total-s.index} of ${total} files left`,
+      progressStyle:{ height:'100%', borderRadius:'999px', width:(s.index/total*100)+'%', background:'linear-gradient(90deg,#8B8CF0,#34D399)', transition:'width .4s cubic-bezier(.2,.8,.25,1)' },
+      freedText:this.fmt(s.displayFreed), streak:s.streak, bestStreak:s.bestStreak, kept:s.kept, deleted:s.deleted,
+      freedStyle:{ display:'flex', alignItems:'center', gap:'8px', background:'rgba(52,211,153,.1)', border:'1px solid rgba(52,211,153,.25)', borderRadius:'999px', padding:'8px 14px', transform:`scale(${s.freedScale})`, transition:'transform .18s cubic-bezier(.3,1.6,.5,1)' },
+      streakStyle:{ display:'flex', alignItems:'center', gap:'7px', background:'rgba(139,140,240,.1)', border:'1px solid rgba(139,140,240,.28)', borderRadius:'999px', padding:'8px 14px', color:'#c5c6f5', transform:`scale(${s.streakScale})`, transition:'transform .17s cubic-bezier(.3,1.6,.5,1)' },
+      tintStyle:{ position:'absolute', inset:0, zIndex:1, pointerEvents:'none', background:tintBg, transition:s.dragging?'none':'background .3s ease' },
+      undoStyle:{ width:'52px', height:'52px', borderRadius:'14px', background:'#1c2029', border:'1px solid #2a2f39', color: s.decisions.length? '#c5c9d4':'#4a5060', fontSize:'20px', cursor: s.decisions.length?'pointer':'default', transition:'color .2s ease' },
+      onStart:()=>this.setState({screen:'review'}),
+      onRestart:()=>this.setState({screen:'review', index:0, decisions:[], freedBytes:0, displayFreed:0, streak:0, bestStreak:0, kept:0, deleted:0, dragX:0, dragY:0, flinging:null, expanded:false}),
+      onKeep:()=>this.commit('keep'),
+      onDelete:()=>this.commit('delete'),
+      onOpen:()=>{ if(s.index<total) this.setState({expanded:true}); },
+      onCloseOpen:()=>this.setState({expanded:false}),
+      onUndo:()=>this.undo(),
+      onCardDown:(e)=>this.onCardDown(e),
+      liftHover:{transform:'translateY(-2px)'},
+      keepHover:{transform:'translateY(-2px)', background:'#40dda3'},
+      delHover:{transform:'translateY(-2px)', background:'rgba(251,113,133,.16)'},
+    };
+  }
+}
+</script>
+</body>
+</html>
