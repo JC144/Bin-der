@@ -1,5 +1,21 @@
-node_modules/
-out/
-dist/
-fixture-folder/
+# Dependencies and build output
+/node_modules/
+/dist/
+/src-tauri/
+/release/
+*.tsbuildinfo
+
+# Local test data and reports
+/fixture-folder/
+/fixture-folder-*/
+/coverage/
 *.log
+
+# Temporary files and local settings
+*.tmp
+*.local
+/.env
+/.vs/
+Thumbs.db
+Desktop.ini
+.DS_Store

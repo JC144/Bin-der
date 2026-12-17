@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import type { DirEntry } from '../src/shared/types'
+import type { DirEntry } from '../src/types'
 import {
   deletedCount,
   initialState,
@@ -9,12 +9,12 @@ import {
   trashDecisions,
   type SweepEvent,
   type SweepState
-} from '../src/renderer/src/state/sweepReducer'
+} from '../src/state/sweepReducer'
 
 function entry(name: string, size = 100, kind: DirEntry['kind'] = 'text'): DirEntry {
   return {
     name,
-    path: `C:\\fixture\\${name}`,
+    id: `C:\\fixture\\${name}`,
     isDir: kind === 'folder',
     size,
     mtimeMs: 0,
@@ -86,7 +86,7 @@ describe('sweepReducer', () => {
 
   it('restore flips a staged deletion back to keep', () => {
     const review = run(loaded([entry('a.txt')]), ...swipe('trash'))
-    const s = sweepReducer(review, { type: 'RESTORE', path: entry('a.txt').path })
+    const s = sweepReducer(review, { type: 'RESTORE', id: entry('a.txt').id })
     expect(trashDecisions(s)).toHaveLength(0)
     expect(keptCount(s)).toBe(1)
   })
@@ -101,8 +101,8 @@ describe('sweepReducer', () => {
       {
         type: 'TRASH_DONE',
         results: [
-          { path: a.path, ok: true },
-          { path: b.path, ok: false, error: 'locked' }
+          { id: a.id, ok: true },
+          { id: b.id, ok: false, error: 'locked' }
         ]
       }
     )
@@ -119,21 +119,31 @@ describe('sweepReducer', () => {
     const s = run(
       review,
       { type: 'CONFIRM_TRASH' },
-      { type: 'TRASH_DONE', results: [{ path: a.path, ok: true }] }
+      { type: 'TRASH_DONE', results: [{ id: a.id, ok: true }] }
     )
     expect(s.phase).toBe('done')
     expect(s.committedBytes).toBe(10)
   })
 
+  it('undo after recycling returns only to a card still on disk', () => {
+    const keep = entry('keep.txt')
+    const trash = entry('recycle.txt')
+    const done = run(loaded([keep, trash]), ...swipe('keep'), ...swipe('trash'),
+      { type: 'CONFIRM_TRASH' }, { type: 'TRASH_DONE', results: [{ id: trash.id, ok: true }] })
+    const undone = sweepReducer(done, { type: 'UNDO' })
+    expect(undone.queue[undone.index]).toEqual(keep)
+    expect(undone.committedCount).toBe(1)
+  })
+
   it('ENTRY_SIZE patches queue and staged decisions', () => {
     const folder = entry('old-project', 0, 'folder')
     const review = run(loaded([folder]), ...swipe('trash'))
-    const s = sweepReducer(review, { type: 'ENTRY_SIZE', path: folder.path, bytes: 5000 })
+    const s = sweepReducer(review, { type: 'ENTRY_SIZE', id: folder.id, bytes: 5000 })
     expect(stagedBytes(s)).toBe(5000)
   })
 
   it('ENTRY_SIZE with an unchanged size returns the same state object', () => {
     const s = loaded([entry('a.txt', 10)])
-    expect(sweepReducer(s, { type: 'ENTRY_SIZE', path: entry('a.txt').path, bytes: 10 })).toBe(s)
+    expect(sweepReducer(s, { type: 'ENTRY_SIZE', id: entry('a.txt').id, bytes: 10 })).toBe(s)
   })
 })

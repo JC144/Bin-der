@@ -1,0 +1,39 @@
+{
+  "$schema": "../node_modules/@tauri-apps/cli/config.schema.json",
+  "productName": "Bin-der v2",
+  "version": "2.0.0",
+  "identifier": "com.jcvass.binder.v2",
+  "build": {
+    "beforeDevCommand": "npm run dev:web",
+    "devUrl": "http://127.0.0.1:1420",
+    "beforeBuildCommand": "npm run build:web",
+    "frontendDist": "../dist"
+  },
+  "app": {
+    "windows": [{
+      "label": "main",
+      "create": false,
+      "title": "Bin-der v2",
+      "width": 1280,
+      "height": 840,
+      "minWidth": 900,
+      "minHeight": 640,
+      "center": true,
+      "dragDropEnabled": false,
+      "backgroundColor": "#0C0D11"
+    }],
+    "security": {
+      "capabilities": [{ "identifier": "main", "windows": ["main"], "permissions": [] }],
+      "csp": "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' http://binder.localhost data:; media-src http://binder.localhost; font-src 'self'; worker-src 'self' blob:; connect-src 'self' ipc: http://ipc.localhost http://binder.localhost; object-src 'none'; frame-src 'none'; base-uri 'none'"
+    }
+  },
+  "bundle": {
+    "active": true,
+    "targets": ["nsis"],
+    "icon": ["icons/icon.ico"],
+    "windows": {
+      "webviewInstallMode": { "type": "downloadBootstrapper" },
+      "nsis": { "installMode": "currentUser", "compression": "lzma" }
+    }
+  }
+}

@@ -1,6 +1,6 @@
 # Bin-der
 
-Clean a folder, one flick at a time. A Windows desktop app that turns folder cleanup into Tinder-style triage: every file is a card — flick **right to keep**, **left to delete**. Nothing is removed until you confirm, and even then files only go to the Recycle Bin.
+Clean a folder, one flick at a time. Bin-der is a Windows desktop app built with Tauri, Rust, React and TypeScript. Each file or folder is a card. Flick **right to keep** or **left to stage for removal**. Nothing moves to the Recycle Bin until you confirm.
 
 ## Features
 
@@ -10,26 +10,24 @@ Clean a folder, one flick at a time. A Windows desktop app that turns folder cle
 - **Review before anything happens** — swiping left only stages a file. A review screen lists the removal list, lets you restore items, and only then moves them to the Recycle Bin (with per-file error reporting)
 - **A little dopamine** — fling physics, KEEP/DELETE stamps, a live "freed" counter, streaks, and a final damage report
 
-## Development
+## Run locally
 
-```bash
-npm install
-npm run fixture   # generate a messy test folder at ./fixture-folder
-npm run dev       # run with hot reload
-npm run test      # unit tests (vitest)
-npm run typecheck
-npm run package   # build the Windows installer (dist/)
+On Windows x64, install Node.js 22.13 or newer, stable Rust with the MSVC toolchain, Visual Studio Build Tools with **Desktop development with C++**, the Windows SDK and Microsoft Edge WebView2.
+
+Run these commands in PowerShell from the repository root.
+
+```powershell
+npm ci
+npm run dev
 ```
 
-Environment flags for testing: `BINDER_TEST_FOLDER=<path>` skips the folder picker, `BINDER_DRY_RUN=1` makes deletion a no-op, `BINDER_SCREENSHOT_DIR=<dir>` drives the whole flow automatically and screenshots every screen.
+## Build for Windows
 
-## Architecture
+Run `npm run build` or `npm run package` from the repository root. Both commands place the unsigned Windows files in `release/`.
 
-Electron (main / preload / renderer, built with electron-vite) + React + TypeScript.
+| File | Use |
+| --- | --- |
+| `release/bin-der_2.0.0_x64-setup.exe` | Per-user installer. Setup downloads WebView2 if it is missing. |
+| `release/bin-der_2.0.0_x64-portable.exe` | Standalone app for a PC with WebView2 installed. |
 
-- The renderer is fully sandboxed (`contextIsolation`, no `nodeIntegration`); all filesystem access goes through a typed IPC surface in [src/preload/api.ts](src/preload/api.ts)
-- Every path is validated against the picked folder (session root) in [src/main/pathGuard.ts](src/main/pathGuard.ts)
-- Media bytes are served over a custom `binder://` protocol that only serves image/pdf/video/audio kinds inside the session root ([src/main/protocol.ts](src/main/protocol.ts))
-- The swipe state machine is a pure reducer ([src/renderer/src/state/sweepReducer.ts](src/renderer/src/state/sweepReducer.ts)) with unit tests in [tests/](tests/)
-
-The original design mockup lives in [Mockups/](Mockups/).
+Use `npm run build:web` to build only the frontend in `dist/`. Run `npm test` for the React and Rust tests and `npm run smoke` for the WebView2 dry run.
